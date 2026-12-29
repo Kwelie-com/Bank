@@ -1,0 +1,46 @@
+{
+    "name": "Bank",
+    "version": "1.12",
+    "description": "Manages bank accounts, statement imports, and reconciliation. As of 1.8 the module self-declares its full management surface to the AI Chat assistant via REGISTER_MODULE_ACTIONS — add/delete bank accounts, reconcile, split, un-reconcile, delete unreconciled transactions, and generate a bank statement — everything a user can do in the module except statement imports (each a thin handler replicating the page flow, gated by the matching Bank role behind the AI confirm card). v1.9 (Phase 21) moves the Bank module settings (parent account + unallocated/suspense account) into the Administrator → Settings hub (the \"Bank\" tab, declared via REGISTER_SETTINGS_TABS); the install-time config_dialog.php + ajax_install_handler.php are retired so Module Manager activates with the config.php defaults, and the tab is the sole editor of the module's config.php (same writer, same file — Bank's runtime reads it live, so edits take effect immediately with no re-init). v1.10 (Phase 24) registers the `bank_journal_entry` entity type into the core document-attachment system (DOCUMENT_ENTITY_TYPES hook) so a reconcile can attach a receipt / supporting document (PDF/JPEG/PNG) to the journal entry it creates — reconcile + receipt in one step, with a live preview and an option to select an existing Inbox document. v1.11 (Phase 24 Step 4) adds a `list_unreconciled_transactions` AI action (the full filterable list of unreconciled lines — amount / date / description filters, up to 200 rows) so the AI can match a receipt it read via vision to the right bank line before reconciling. v1.12 (Phase 25) adds `import_bank_statement` — the AI/REST-ONLY statement import (NO user-facing page): the model reads a statement from ANY source (a PDF/CSV/OFX of another bank or accounting system, a screenshot, typed lines — via AIChat's document input / vision) and passes the extracted lines (date + description + SIGNED amount, the OFX convention); each line becomes an unallocated suspense transaction (journal_entry_id = 0, bank account <-> unallocated account) exactly like the manual OFX import, ready to reconcile. Best-effort per line (no-period / closed-period / zero-amount lines are skipped + reported, not fatal); gated by the same `bank_accounts_import` role the manual OFX page requires, behind the AI confirm card.",
+    "update": "https://kwelie.com/modules/Bank/",
+    "hooks": [
+        {
+            "hook_point": "REGISTER_MODULE_ACTIONS",
+            "file": "hooks/module_actions.php",
+            "priority": 10
+        },
+        {
+            "hook_point": "TRANSACTIONS_ACTIONS_COLUMN",
+            "file": "hooks/transaction_actions.php",
+            "priority": 10
+        },
+        {
+            "hook_point": "JOURNAL_ENTRIES_ACTIONS_COLUMN",
+            "file": "hooks/journal_entry_actions.php",
+            "priority": 10
+        },
+        {
+            "hook_point": "ACCOUNTS_ACTIONS_COLUMN",
+            "file": "hooks/account_actions.php",
+            "priority": 10
+        },
+        {
+            "hook_point": "REGISTER_DASHBOARD_WIDGETS",
+            "file": "hooks/dashboard_hooks.php"
+        },
+        {
+            "hook_point": "REGISTER_SETTINGS_TABS",
+            "file": "hooks/settings_tab.php",
+            "priority": 10
+        },
+        {
+            "hook_point": "RENDER_FOOTER_SCRIPTS",
+            "file": "hooks/footer_scripts.php"
+        },
+        {
+            "hook_point": "DOCUMENT_ENTITY_TYPES",
+            "file": "hooks/register_document_entity.php",
+            "priority": 10
+        }
+    ]
+}

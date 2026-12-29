@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Bank Module Manual</title>
+    <link rel="stylesheet" href="../help_style.css">
+</head>
+<body>
+    <div class="manual-container">
+        <nav class="side-nav">
+            <h3>On This Page</h3>
+            <ul>
+                <li><a href="#overview">Overview</a></li>
+                <li><a href="#setup">Setup & Management</a></li>
+                <li><a href="#importing">Importing Statements</a></li>
+                <li><a href="#reconciliation">Reconciliation</a></li>
+                <li><a href="#reporting">Bank Report</a></li>
+                <li><a href="#ai-chat">AI Chat</a></li>
+            </ul>
+        </nav>
+        <main class="content-area">
+            <img src="images/kwelie.png" alt="Logo" class="logo-header">
+            <h1>Bank Module User Manual</h1>
+
+            <h2 id="overview">Overview</h2>
+            <p>The Bank Module is a powerful tool designed to streamline your bank reconciliation process. It allows you to import electronic bank statements, match transactions against your ledger, and maintain accurate bank account balances within the system.</p>
+
+            <h2 id="setup">Setup & Management</h2>
+            <p><strong>Navigation:</strong> <code>Bank -> Bank Accounts</code></p>
+            <p>This is the central hub for managing your bank accounts. Before you can import a statement, you must add the corresponding bank account here.</p>
+            <img src="images/manage_accounts.png" alt="Manage Bank Accounts Screen" class="screenshot">
+            <ul>
+                <li><strong>Add Bank Account:</strong> Click to create a new bank account. You must provide a unique `Code` (e.g., BANK-001) and a descriptive `Name`. These accounts are automatically created under the parent account defined during module activation.</li>
+                <li><strong>Delete:</strong> You can only delete a bank account if it has no transactions associated with it.</li>
+            </ul>
+
+            <h2 id="importing">Importing Statements</h2>
+            <p><strong>Navigation:</strong> <code>Bank -> Import Bank Statements</code></p>
+            <p>This feature allows you to import transactions directly from your bank using a standard OFX file format.</p>
+            <img src="images/import_form.png" alt="Import Bank Statement Form" class="screenshot">
+            <ol>
+                <li><strong>Select Bank Account:</strong> Choose the account that the statement belongs to.</li>
+                <li><strong>Select OFX File:</strong> Click "Browse..." and select the `.ofx` file you downloaded from your online banking portal.</li>
+                <li><strong>Date Range (Optional):</strong> You can check this box to only import transactions within a specific date range from the file.</li>
+                <li>Click <strong>Import Bank Statement</strong>.</li>
+            </ol>
+            <div class="note">
+                When transactions are imported, they are not immediately posted to expense or income accounts. Instead, they are posted to a temporary "Unallocated Account". This is the first step before reconciliation.
+            </div>
+
+            <h2 id="reconciliation">Reconciliation</h2>
+            <p><strong>Navigation:</strong> <code>Bank -> Reconcile Transactions</code></p>
+            <p>This is the most important screen in the module. It lists all transactions from your imported statements that are currently sitting in the "Unallocated Account". Your goal is to categorize each one.</p>
+            <img src="images/reconcile_screen.png" alt="Reconciliation Screen" class="screenshot">
+            <h3>Reconciling a Transaction</h3>
+            <ol>
+                <li>Find a transaction in the list.</li>
+                <li>In the "Reallocate To" column, select the correct Expense or Revenue account from the dropdown list.</li>
+                <li>If the transaction includes VAT, check the "Apply VAT" box and select the correct VAT rate.</li>
+                <li>Click the <strong>Reconcile</strong> button.</li>
+            </ol>
+            <p>When you reconcile, the system reverses the initial unallocated transaction and creates a new, correct transaction (or set of transactions if VAT is involved) linked to the proper accounts.</p>
+            <div class="note">
+                <strong>Split Transaction:</strong> If a single bank transaction needs to be allocated to multiple accounts (e.g., a store purchase that includes both office supplies and inventory), use the "Split" button to break it into two smaller transactions first, then reconcile each part individually.
+            </div>
+
+            <h2 id="reporting">Bank Report</h2>
+            <p><strong>Navigation:</strong> <code>Bank -> Bank Statement</code></p>
+            <p>This tool allows you to generate a statement of all transactions for a specific bank account within a given date range, similar to what you would see from your bank. This is useful for reviewing activity and verifying balances.</p>
+            <img src="images/bank_report_form.png" alt="Bank Report Form" class="screenshot">
+
+            <h2 id="ai-chat">AI Chat integration</h2>
+            <p>When the <strong>AI Chat</strong> module is installed and writes are enabled in its Settings, the assistant can do everything in this module <em>except</em> import a statement. Specifically it can:</p>
+            <ul>
+                <li><strong>Add a bank account</strong> &mdash; give it a unique code and name and it is created under the bank-account parent, just like the manual form.</li>
+                <li><strong>Delete a bank account</strong> &mdash; refused with a clear message if the account still has transactions (the same guard as the manual screen).</li>
+                <li><strong>Reconcile a transaction</strong> &mdash; reallocate an unallocated transaction to the correct expense or revenue account, with or without VAT, mirroring the Reconciliation screen.</li>
+                <li><strong>Split a transaction</strong> &mdash; break one transaction into two (the original keeps the accounts/date/period and a second line is created for the remainder).</li>
+                <li><strong>Un-reconcile a journal entry</strong> &mdash; reverse a reconciliation, deleting the journal entry and returning the amount to the unallocated bucket (supports the 1- and 2-line cases the page handles).</li>
+                <li><strong>Delete an unreconciled transaction</strong> &mdash; remove a transaction still sitting in the unallocated bucket.</li>
+                <li><strong>Generate a bank statement</strong> &mdash; list every movement on a bank account for a date range or financial period, with an inline table showing the running balance and the in / out / net totals. The <em>downloadable PDF</em> is not produced by the assistant &mdash; for that, use <code>Bank -&gt; Bank Statement</code> above, which the assistant will point you to.</li>
+            </ul>
+            <p>Every write is shown as a confirmation card that re-checks your Bank role before anything is posted, and the assistant refuses cleanly if a target no longer exists or a transaction's financial period is closed.</p>
+        </main>
+    </div>
+</body>
+</html>
